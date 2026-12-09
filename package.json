@@ -1,0 +1,26 @@
+{
+  "name": "rivalwatch-x402",
+  "version": "1.0.0",
+  "description": "Zero-API-key multi-competitor pricing, positioning & sales battlecard engine. Compare up to 3 rivals live, detect opaque pricing & trust gaps, $0.02 x402 Battlecard API, MCP server & $29 Battlecard Kit.",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "rivalwatch-x402": "bin/cli.mjs"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/verify.mjs"
+  },
+  "keywords": [
+    "competitor-intelligence",
+    "battlecard",
+    "pricing-tracker",
+    "saas-marketing",
+    "a2a",
+    "x402",
+    "mcp",
+    "usdc",
+    "base"
+  ],
+  "license": "MIT"
+}

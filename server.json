@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gewenbo01-debug/rivalwatch-x402",
+  "description": "Multi-competitor live pricing, positioning diff & sales battlecard engine via MCP and x402.",
+  "repository": {
+    "url": "https://github.com/gewenbo01-debug/rivalwatch-x402",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://rivalwatch.psyverse.fun/mcp"
+    }
+  ]
+}
