@@ -285,7 +285,7 @@ npx -y github:gewenbo01-debug/rivalwatch-x402 --stdio</pre>
 
   <footer class="footer">
     <span>RivalWatch x402 · Part of <a href="https://psyverse.fun" style="color:var(--amber)">Psyverse</a> by Gewenbo</span>
-    <span><a href="${GITHUB_REPO_URL}" style="color:var(--sky)">GitHub</a> · <a href="https://sovereign-ai.psyverse.fun" style="color:var(--sky)">Sovereign AI Hub</a> · <a href="https://psyverse.fun/payment" style="color:var(--sky)">Payment Portal</a></span>
+    <span><a href="${GITHUB_REPO_URL}" style="color:var(--sky)">GitHub</a> · <a href="https://glama.ai/mcp/connectors/io.github.gewenbo01-debug/rivalwatch-x402" style="color:var(--sky)">Glama MCP</a> · <a href="https://sovereign-ai.psyverse.fun" style="color:var(--sky)">Sovereign AI Hub</a> · <a href="https://psyverse.fun/payment" style="color:var(--sky)">Payment Portal</a></span>
   </footer>
 </div>
 
