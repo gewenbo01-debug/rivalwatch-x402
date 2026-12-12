@@ -30,9 +30,11 @@ export function buildX402Discovery(baseUrl = CANONICAL_URL) {
     network: "eip155:8453",
     resources: [
       `${baseUrl}/api/battlecard`,
-      `${baseUrl}/api/compare`,
-      `${baseUrl}/api/kit-manifest`,
     ],
+    endpoints: [
+      { path: "/api/battlecard", method: "GET", priceUsd: "0.02", amountAtomic: PRICING.battlecardAtomic },
+    ],
+    freeEndpoints: ["/api/health", "/api/compare", "/api/kit-manifest", "/mcp"],
     accepts: paidChallenge.accepts,
     extensions: paidChallenge.extensions,
     mcp: `${baseUrl}/mcp`,
@@ -106,36 +108,60 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
       version: SERVICE_VERSION,
       description:
         "Zero-API-key multi-competitor pricing, positioning diff, vulnerability wedge & sales battlecard API.",
+      "x-guidance":
+        "Use FREE GET /api/compare?rivals=linear.app,asana.com first. Use PAID GET/POST /api/battlecard ($0.02 Base USDC) via x402 for full matrix & battlecard Markdown.",
+      contact: {
+        name: "Psyverse (gewenbo.eth)",
+        url: "https://psyverse.fun/payment",
+        email: "libertarianweb3@gmail.com",
+      },
     },
     servers: [{ url: baseUrl }],
     paths: {
       "/api/health": {
-        get: { summary: "Health check", responses: { 200: { description: "Service healthy" } } },
+        get: {
+          operationId: "healthCheck",
+          summary: "Health check",
+          security: [],
+          responses: { 200: { description: "Service healthy", content: { "application/json": { schema: { type: "object" } } } } },
+        },
       },
       "/api/compare": {
         get: {
+          operationId: "compareRivalsFree",
           summary: "Free live multi-competitor preview (up to 3 rivals)",
+          security: [],
           parameters: [
-            { name: "rivals", in: "query", required: false, schema: { type: "string", example: "linear.app,asana.com" } },
-            { name: "ours", in: "query", required: false, schema: { type: "string", example: "plane.so" } },
+            { name: "rivals", in: "query", required: false, schema: { type: "string", default: "linear.app,asana.com" } },
+            { name: "ours", in: "query", required: false, schema: { type: "string", default: "plane.so" } },
           ],
-          responses: { 200: { description: "Live competitor matrix & wedges" } },
+          responses: { 200: { description: "Live competitor matrix & wedges", content: { "application/json": { schema: { type: "object" } } } } },
         },
       },
       "/api/battlecard": {
         get: {
+          operationId: "battlecardGet",
           summary: "Paid x402 full multi-competitor battlecard & SEO matrix ($0.02 Base USDC)",
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.02", currency: "USD" },
+          },
           parameters: [
-            { name: "rivals", in: "query", required: true, schema: { type: "string", example: "linear.app,asana.com" } },
-            { name: "ours", in: "query", required: false, schema: { type: "string", example: "plane.so" } },
+            { name: "rivals", in: "query", required: true, schema: { type: "string", default: "linear.app,asana.com" } },
+            { name: "ours", in: "query", required: false, schema: { type: "string", default: "plane.so" } },
           ],
           responses: {
-            200: { description: "Settled full battlecard JSON + Markdown" },
+            200: { description: "Settled full battlecard JSON + Markdown", content: { "application/json": { schema: { type: "object" } } } },
             402: { description: "x402 Payment Required ($0.02 Base USDC)" },
           },
         },
         post: {
+          operationId: "battlecardPost",
           summary: "Paid x402 full multi-competitor battlecard via POST ($0.02 Base USDC)",
+          "x-payment-info": {
+            protocols: [{ x402: { network: "eip155:8453", asset: "USDC" } }],
+            price: { mode: "fixed", amount: "0.02", currency: "USD" },
+          },
           requestBody: {
             required: true,
             content: {
@@ -144,27 +170,57 @@ export function buildOpenApiSpec(baseUrl = CANONICAL_URL) {
                   type: "object",
                   required: ["rivals"],
                   properties: {
-                    rivals: { type: "string", example: "linear.app,asana.com" },
-                    ours: { type: "string", example: "plane.so" },
+                    rivals: { type: "string", default: "linear.app,asana.com" },
+                    ours: { type: "string", default: "plane.so" },
                   },
                 },
               },
             },
           },
           responses: {
-            200: { description: "Settled full battlecard JSON + Markdown" },
+            200: { description: "Settled full battlecard JSON + Markdown", content: { "application/json": { schema: { type: "object" } } } },
             402: { description: "x402 Payment Required ($0.02 Base USDC)" },
           },
         },
       },
       "/api/kit-manifest": {
-        get: { summary: "Inspect $29 RivalWatch Multi-Competitor Battlecard Kit ZIP manifest", responses: { 200: { description: "Manifest JSON" } } },
+        get: {
+          operationId: "getKitManifest",
+          summary: "Inspect $29 RivalWatch Multi-Competitor Battlecard Kit ZIP manifest",
+          security: [],
+          responses: { 200: { description: "Manifest JSON", content: { "application/json": { schema: { type: "object" } } } } },
+        },
       },
       "/api/verify-tx": {
-        post: { summary: "Verify 5-chain USDC/USDT tx hash to issue kit download token", responses: { 200: { description: "Verified order token" } } },
+        post: {
+          operationId: "verifyKitTx",
+          summary: "Verify 5-chain USDC/USDT tx hash to issue kit download token",
+          security: [],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["txHash"],
+                  properties: {
+                    chain: { type: "string", default: "base" },
+                    txHash: { type: "string" },
+                  },
+                },
+              },
+            },
+          },
+          responses: { 200: { description: "Verified order token", content: { "application/json": { schema: { type: "object" } } } } },
+        },
       },
       "/mcp": {
-        post: { summary: "Streamable HTTP MCP server (4 read-only annotated tools)", responses: { 200: { description: "JSON-RPC 2.0 MCP response" } } },
+        post: {
+          operationId: "mcpRpc",
+          summary: "Streamable HTTP MCP server (4 read-only annotated tools)",
+          security: [],
+          responses: { 200: { description: "JSON-RPC 2.0 MCP response", content: { "application/json": { schema: { type: "object" } } } } },
+        },
       },
     },
   };
