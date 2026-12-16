@@ -1,5 +1,7 @@
 # RivalWatch x402 · 竞品定价与定位雷达
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gewenbo01-debug-rivalwatch-x402-5626dcaa/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gewenbo01-debug-rivalwatch-x402-5626dcaa)
+
 Zero-API-key multi-competitor pricing, positioning diff & sales battlecard engine. Compare up to 3 competitors live, extract pricing tiers & enterprise-gating traps, audit trust/AI readiness, and generate ready-to-send sales battlecards.
 
 ## Links
